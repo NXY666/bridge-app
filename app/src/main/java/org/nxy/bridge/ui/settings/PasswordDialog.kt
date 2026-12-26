@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -28,14 +27,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.yield
-
-// 管理页解锁密码
-private const val SETTINGS_PASSWORD = "1145"
+import org.nxy.bridge.BuildConfig
 
 /**
  * 简易密码校验对话框，仅接受数字输入。
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PasswordDialog(
     visible: Boolean,
@@ -62,7 +58,7 @@ fun PasswordDialog(
                     value = password,
                     onValueChange = { newPassword ->
                         password = newPassword.filter { it.isDigit() }
-                        if (password == SETTINGS_PASSWORD) {
+                        if (password == BuildConfig.PASSWORD) {
                             error = null
                             onSuccess()
                         }
@@ -76,7 +72,7 @@ fun PasswordDialog(
                     ),
                     keyboardActions = KeyboardActions(
                         onDone = {
-                            if (password != SETTINGS_PASSWORD) {
+                            if (password != BuildConfig.PASSWORD) {
                                 error = "密码错误"
                             }
                         }

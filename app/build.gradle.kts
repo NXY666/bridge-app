@@ -1,7 +1,16 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
+
+val localProperties = Properties().apply {
+    val source = rootProject.file("local.properties")
+    if (source.isFile) source.inputStream().use { load(it) }
+}
+val password = localProperties.getProperty("password", "1145")
+require(password.matches(Regex("[0-9]+"))) { "password must contain only digits" }
 
 android {
     namespace = "org.nxy.bridge"
@@ -15,6 +24,8 @@ android {
         ndk { abiFilters += "arm64-v8a" }
         versionCode = 1
         versionName = "0.0.0"
+        buildConfigField("String", "PASSWORD", "\"$password\"")
+        buildConfigField("String", "GECKOVIEW_VERSION", "\"${libs.versions.geckoviewArm64V8a.get()}\"")
 
         val ciVersionCode = project.findProperty("versionCode") as String?
         val ciVersionName = project.findProperty("versionName") as String?
@@ -56,6 +67,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_21
     }
     buildFeatures {
+        buildConfig = true
         compose = true
     }
 }
@@ -75,6 +87,7 @@ dependencies {
     implementation(libs.androidx.material.icons.extended)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.okhttp)
+    implementation(libs.nanohttpd)
     implementation(libs.gson)
     implementation(libs.androidx.camera.camera2)
     implementation(libs.androidx.camera.lifecycle)

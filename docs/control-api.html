@@ -1,0 +1,1889 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bridge 云控 API · Swagger UI</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0/swagger-ui.css" integrity="sha384-z/AtSaOHGn5MJ5auAHXUypohywlIWLBZo1jeGmhdpVIbCnFhxAH92cwdV41oyINc" crossorigin="anonymous">
+  <style>
+    body { margin:0; background:#fafbfc; border-top:4px solid #087866 }
+    .swagger-ui .wrapper { max-width:1180px }
+    .swagger-ui .info { margin:28px 0 20px }
+    .swagger-ui .info .title { font-size:28px; line-height:1.4 }
+    .swagger-ui .info .markdown, .swagger-ui .info .renderedMarkdown { line-height:1.7 }
+    .swagger-ui .opblock-tag { font-size:20px }
+    .swagger-ui .opblock .opblock-summary-description { line-height:1.55 }
+    .swagger-ui .scheme-container { box-shadow:none; border-block:1px solid #dae1e6 }
+    .swagger-ui .opblock.opblock-get { box-shadow:none; background:#f0f7fc; border-color:#adcee9 }
+    .swagger-ui .opblock.opblock-get .opblock-summary-method { background:#1969a5 }
+    .swagger-ui .btn.authorize { color:#087866; border-color:#087866 }
+    .swagger-ui .btn.authorize svg { fill:#087866 }
+    @media(max-width:680px) {
+      .swagger-ui .wrapper { padding:0 12px }
+      .swagger-ui .info .title { font-size:22px }
+      .swagger-ui .scheme-container .schemes { flex-wrap:wrap; gap:12px }
+      .swagger-ui .servers, .swagger-ui .servers select { min-width:0; max-width:100% }
+      .swagger-ui .opblock-summary-control { flex-wrap:wrap; row-gap:6px }
+      .swagger-ui .opblock .opblock-summary-path { min-width:0; max-width:100%; font-size:14px }
+      .swagger-ui .opblock .opblock-summary-description { flex-basis:100% }
+      .swagger-ui .responses-inner, .swagger-ui .parameters-container { overflow-x:auto }
+    }
+  </style>
+</head>
+<body>
+  <main id="swagger-ui"></main>
+  <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0/swagger-ui-bundle.js" integrity="sha384-fUpRgC19yPykTqzdrUbdAg8NTiu16NEKf9U12J+IJWCg8/1mEI8f2+PEIz60Wyd+" crossorigin="anonymous"></script>
+  <script>
+    SwaggerUIBundle({
+      dom_id: '#swagger-ui',
+      spec: {
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Bridge 云控 API",
+    "version": "1.0.0",
+    "description": "1. 打开 Bridge，在 **Servers** 填写运行 Bridge 的设备地址和端口（默认 `11451`）。\n2. 点击 **Authorize**，输入管理密码（默认 `1145`）并确认。\n3. 展开接口，点击 **Try it out**，按需填写参数后点击 **Execute**。\n"
+  },
+  "servers": [
+    {
+      "url": "http://{host}:{port}/api/v1",
+      "description": "Bridge",
+      "variables": {
+        "host": {
+          "default": "",
+          "description": "设备 IP 或主机名"
+        },
+        "port": {
+          "default": "11451",
+          "description": "云控端口"
+        }
+      }
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "设备资料"
+    },
+    {
+      "name": "批量查询"
+    },
+    {
+      "name": "实时监控"
+    },
+    {
+      "name": "应用"
+    },
+    {
+      "name": "浏览器"
+    }
+  ],
+  "paths": {
+    "/device": {
+      "get": {
+        "tags": [
+          "设备资料"
+        ],
+        "operationId": "getDevice",
+        "summary": "设备标识、硬件和容量",
+        "responses": {
+          "200": {
+            "description": "设备基本信息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Device"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/status": {
+      "get": {
+        "tags": [
+          "批量查询"
+        ],
+        "operationId": "getStatus",
+        "summary": "查询全部或指定项目",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "fields",
+            "description": "可多选，留空查询全部。例如 `fields=battery,browser`。",
+            "required": false,
+            "style": "form",
+            "explode": false,
+            "schema": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "device",
+                  "battery",
+                  "network",
+                  "memory",
+                  "storage",
+                  "display",
+                  "power",
+                  "audio",
+                  "system",
+                  "version",
+                  "app",
+                  "settings",
+                  "permissions",
+                  "browser"
+                ]
+              }
+            },
+            "example": [
+              "battery",
+              "browser"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                },
+                "example": {
+                  "battery": {
+                    "present": true,
+                    "level": 87,
+                    "charging": true,
+                    "status": "charging",
+                    "plugged": "usb",
+                    "temperature": 32.6,
+                    "voltage": 4180,
+                    "current": 1250,
+                    "averageCurrent": 1120,
+                    "health": "good",
+                    "technology": "Li-ion",
+                    "cycleCount": null
+                  },
+                  "browser": {
+                    "opened": true,
+                    "visible": true,
+                    "url": "https://example.com/?lang=zh&theme=dark#home",
+                    "title": "Example Domain",
+                    "loading": false,
+                    "progress": 100,
+                    "canGoBack": true,
+                    "canGoForward": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请检查 fields 中的项目名称",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "INVALID_FIELDS",
+                  "message": "信息组无效"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/battery": {
+      "get": {
+        "tags": [
+          "实时监控"
+        ],
+        "operationId": "getBattery",
+        "summary": "电量和充电状态",
+        "responses": {
+          "200": {
+            "description": "电池读数",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Battery"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/network": {
+      "get": {
+        "tags": [
+          "实时监控"
+        ],
+        "operationId": "getNetwork",
+        "summary": "网络连接、IP 和 Wi-Fi 信号",
+        "responses": {
+          "200": {
+            "description": "当前网络",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Network"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/memory": {
+      "get": {
+        "tags": [
+          "实时监控"
+        ],
+        "operationId": "getMemory",
+        "summary": "内存占用和告警",
+        "responses": {
+          "200": {
+            "description": "总内存见 `/device` 的 `totalMemory`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Memory"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/storage": {
+      "get": {
+        "tags": [
+          "实时监控"
+        ],
+        "operationId": "getStorage",
+        "summary": "存储空间",
+        "responses": {
+          "200": {
+            "description": "总容量见 `/device` 的 `totalStorage`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Capacity"
+                },
+                "example": {
+                  "available": 96636764160,
+                  "used": 32212254720,
+                  "usage": 25
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/display": {
+      "get": {
+        "tags": [
+          "实时监控"
+        ],
+        "operationId": "getDisplay",
+        "summary": "屏幕状态、亮度和分辨率",
+        "responses": {
+          "200": {
+            "description": "主屏参数",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Display"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/power": {
+      "get": {
+        "tags": [
+          "实时监控"
+        ],
+        "operationId": "getPower",
+        "summary": "省电和温控状态",
+        "responses": {
+          "200": {
+            "description": "电源状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Power"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/audio": {
+      "get": {
+        "tags": [
+          "实时监控"
+        ],
+        "operationId": "getAudio",
+        "summary": "媒体音量和铃声模式",
+        "responses": {
+          "200": {
+            "description": "音频状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Audio"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/system": {
+      "get": {
+        "tags": [
+          "实时监控"
+        ],
+        "operationId": "getSystem",
+        "summary": "系统时间、语言和开机时长",
+        "responses": {
+          "200": {
+            "description": "系统信息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemInfo"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/version": {
+      "get": {
+        "tags": [
+          "应用"
+        ],
+        "operationId": "getVersion",
+        "summary": "系统和应用版本",
+        "responses": {
+          "200": {
+            "description": "版本和安装时间",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Version"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/app": {
+      "get": {
+        "tags": [
+          "应用"
+        ],
+        "operationId": "getApp",
+        "summary": "当前界面、资源占用和云控端口",
+        "responses": {
+          "200": {
+            "description": "Bridge 运行状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppState"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/settings": {
+      "get": {
+        "tags": [
+          "应用"
+        ],
+        "operationId": "getSettings",
+        "summary": "已保存的浏览器设置",
+        "responses": {
+          "200": {
+            "description": "当前网页地址见 `/browser`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Settings"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/permissions": {
+      "get": {
+        "tags": [
+          "应用"
+        ],
+        "operationId": "getPermissions",
+        "summary": "应用权限",
+        "responses": {
+          "200": {
+            "description": "授权状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Permissions"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/browser": {
+      "get": {
+        "tags": [
+          "浏览器"
+        ],
+        "operationId": "getBrowser",
+        "summary": "当前网页和加载进度",
+        "responses": {
+          "200": {
+            "description": "浏览器状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Browser"
+                },
+                "examples": {
+                  "loaded": {
+                    "summary": "网页已加载",
+                    "value": {
+                      "opened": true,
+                      "visible": true,
+                      "url": "https://example.com/?lang=zh&theme=dark#home",
+                      "title": "Example Domain",
+                      "loading": false,
+                      "progress": 100,
+                      "canGoBack": true,
+                      "canGoForward": false
+                    }
+                  },
+                  "closed": {
+                    "summary": "浏览器已关闭",
+                    "value": {
+                      "opened": false,
+                      "visible": false,
+                      "url": null,
+                      "title": null,
+                      "loading": false,
+                      "progress": null,
+                      "canGoBack": false,
+                      "canGoForward": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/browser/screenshot": {
+      "get": {
+        "tags": [
+          "浏览器"
+        ],
+        "operationId": "getBrowserScreenshot",
+        "summary": "截取当前可见网页",
+        "description": "获取缩略图：`GET /api/v1/browser/screenshot?width=480&quality=60`",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "description": "图片格式",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "jpeg",
+                "png",
+                "webp"
+              ],
+              "default": "jpeg"
+            }
+          },
+          {
+            "name": "quality",
+            "in": "query",
+            "description": "JPEG 和 WebP 画质，数值越高越清晰",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 80
+            }
+          },
+          {
+            "name": "width",
+            "in": "query",
+            "description": "最大宽度（像素），等比缩小，留空保留原尺寸",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1
+            },
+            "example": 480
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "网页截图",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请检查图片格式、画质和宽度",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "INVALID_PARAMETERS",
+                  "message": "截图参数无效"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "description": "请在 Bridge 中打开网页，加载完成后重试",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "BROWSER_UNAVAILABLE",
+                  "message": "浏览器当前不可截图"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Bridge 管理密码（默认 1145）"
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "请点击 Authorize 重新输入管理密码",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string",
+              "example": "Bearer"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "example": {
+              "error": "UNAUTHORIZED",
+              "message": "认证失败"
+            }
+          }
+        }
+      },
+      "MethodNotAllowed": {
+        "description": "请使用 GET",
+        "headers": {
+          "Allow": {
+            "schema": {
+              "type": "string",
+              "example": "GET, OPTIONS"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "example": {
+              "error": "METHOD_NOT_ALLOWED",
+              "message": "仅支持 GET"
+            }
+          }
+        }
+      },
+      "InternalError": {
+        "description": "请求失败，请重试",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "example": {
+              "error": "INTERNAL_ERROR",
+              "message": "请求处理失败"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "ApiError": {
+        "type": "object",
+        "required": [
+          "error",
+          "message"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "错误码",
+            "enum": [
+              "UNAUTHORIZED",
+              "METHOD_NOT_ALLOWED",
+              "NOT_FOUND",
+              "INVALID_FIELDS",
+              "INVALID_PARAMETERS",
+              "BROWSER_UNAVAILABLE",
+              "INTERNAL_ERROR"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "description": "错误提示"
+          }
+        }
+      },
+      "Status": {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": false,
+        "properties": {
+          "device": {
+            "$ref": "#/components/schemas/Device"
+          },
+          "battery": {
+            "$ref": "#/components/schemas/Battery"
+          },
+          "network": {
+            "$ref": "#/components/schemas/Network"
+          },
+          "memory": {
+            "$ref": "#/components/schemas/Memory"
+          },
+          "storage": {
+            "$ref": "#/components/schemas/Capacity"
+          },
+          "display": {
+            "$ref": "#/components/schemas/Display"
+          },
+          "power": {
+            "$ref": "#/components/schemas/Power"
+          },
+          "audio": {
+            "$ref": "#/components/schemas/Audio"
+          },
+          "system": {
+            "$ref": "#/components/schemas/SystemInfo"
+          },
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "app": {
+            "$ref": "#/components/schemas/AppState"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/Settings"
+          },
+          "permissions": {
+            "$ref": "#/components/schemas/Permissions"
+          },
+          "browser": {
+            "$ref": "#/components/schemas/Browser"
+          }
+        }
+      },
+      "Device": {
+        "type": "object",
+        "required": [
+          "id",
+          "brand",
+          "manufacturer",
+          "model",
+          "device",
+          "product",
+          "hardware",
+          "supportedAbis",
+          "socManufacturer",
+          "socModel",
+          "totalMemory",
+          "totalStorage",
+          "features"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "设备标识，重装或清除应用数据后更新",
+            "example": "a5c87e32-516f-4d30-b1ea-73ef216829bc"
+          },
+          "brand": {
+            "type": "string",
+            "description": "品牌",
+            "example": "Example"
+          },
+          "manufacturer": {
+            "type": "string",
+            "description": "制造商",
+            "example": "Example"
+          },
+          "model": {
+            "type": "string",
+            "description": "型号",
+            "example": "Example 1"
+          },
+          "device": {
+            "type": "string",
+            "description": "设备代号",
+            "example": "example"
+          },
+          "product": {
+            "type": "string",
+            "description": "产品名称",
+            "example": "example"
+          },
+          "hardware": {
+            "type": "string",
+            "description": "硬件平台名",
+            "example": "example"
+          },
+          "supportedAbis": {
+            "type": "array",
+            "description": "支持的处理器架构",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "arm64-v8a",
+              "armeabi-v7a"
+            ]
+          },
+          "socManufacturer": {
+            "type": "string",
+            "nullable": true,
+            "description": "芯片厂商",
+            "example": "Example"
+          },
+          "socModel": {
+            "type": "string",
+            "nullable": true,
+            "description": "芯片型号",
+            "example": "EX1000"
+          },
+          "totalMemory": {
+            "type": "integer",
+            "format": "int64",
+            "description": "总内存（字节）",
+            "example": 8589934592
+          },
+          "totalStorage": {
+            "type": "integer",
+            "format": "int64",
+            "description": "应用所在分区容量（字节）",
+            "example": 128849018880
+          },
+          "features": {
+            "type": "object",
+            "description": "硬件支持情况",
+            "required": [
+              "camera",
+              "frontCamera",
+              "microphone",
+              "bluetooth",
+              "wifi",
+              "nfc",
+              "gps",
+              "telephony",
+              "accelerometer",
+              "gyroscope"
+            ],
+            "properties": {
+              "camera": {
+                "type": "boolean",
+                "description": "任意摄像头",
+                "example": true
+              },
+              "frontCamera": {
+                "type": "boolean",
+                "description": "前置摄像头",
+                "example": true
+              },
+              "microphone": {
+                "type": "boolean",
+                "description": "麦克风",
+                "example": true
+              },
+              "bluetooth": {
+                "type": "boolean",
+                "description": "蓝牙",
+                "example": true
+              },
+              "wifi": {
+                "type": "boolean",
+                "description": "Wi-Fi",
+                "example": true
+              },
+              "nfc": {
+                "type": "boolean",
+                "description": "NFC",
+                "example": false
+              },
+              "gps": {
+                "type": "boolean",
+                "description": "GPS",
+                "example": false
+              },
+              "telephony": {
+                "type": "boolean",
+                "description": "蜂窝通信",
+                "example": false
+              },
+              "accelerometer": {
+                "type": "boolean",
+                "description": "加速度计",
+                "example": true
+              },
+              "gyroscope": {
+                "type": "boolean",
+                "description": "陀螺仪",
+                "example": true
+              }
+            }
+          }
+        }
+      },
+      "Battery": {
+        "type": "object",
+        "required": [
+          "present",
+          "level",
+          "charging",
+          "status",
+          "plugged",
+          "temperature",
+          "voltage",
+          "current",
+          "averageCurrent",
+          "health",
+          "technology",
+          "cycleCount"
+        ],
+        "properties": {
+          "present": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "是否装有电池",
+            "example": true
+          },
+          "level": {
+            "type": "integer",
+            "nullable": true,
+            "description": "剩余电量（%）",
+            "example": 87
+          },
+          "charging": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "是否在充电（含已充满）",
+            "example": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "charging",
+              "discharging",
+              "full",
+              "notCharging",
+              "unknown"
+            ],
+            "description": "电池状态",
+            "example": "charging"
+          },
+          "plugged": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "none",
+              "ac",
+              "usb",
+              "wireless",
+              "dock",
+              null
+            ],
+            "description": "供电方式",
+            "example": "usb"
+          },
+          "temperature": {
+            "type": "number",
+            "nullable": true,
+            "description": "电池温度（°C）",
+            "example": 32.6
+          },
+          "voltage": {
+            "type": "integer",
+            "nullable": true,
+            "description": "电池电压（mV）",
+            "example": 4180
+          },
+          "current": {
+            "type": "number",
+            "nullable": true,
+            "description": "瞬时电流（mA）",
+            "example": 1250
+          },
+          "averageCurrent": {
+            "type": "number",
+            "nullable": true,
+            "description": "平均电流（mA）",
+            "example": 1120
+          },
+          "health": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "good",
+              "overheat",
+              "dead",
+              "overVoltage",
+              "failure",
+              "cold",
+              null
+            ],
+            "description": "电池健康状态",
+            "example": "good"
+          },
+          "technology": {
+            "type": "string",
+            "nullable": true,
+            "description": "电池类型",
+            "example": "Li-ion"
+          },
+          "cycleCount": {
+            "type": "integer",
+            "nullable": true,
+            "description": "电池循环次数",
+            "example": 128
+          }
+        }
+      },
+      "Network": {
+        "type": "object",
+        "required": [
+          "connected",
+          "type",
+          "validated",
+          "metered",
+          "interfaceName",
+          "ipv4",
+          "ipv6",
+          "gateway",
+          "dns",
+          "wifi"
+        ],
+        "properties": {
+          "connected": {
+            "type": "boolean",
+            "description": "是否已连接网络",
+            "example": true
+          },
+          "type": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "none",
+              "wifi",
+              "ethernet",
+              "cellular",
+              "vpn",
+              "other",
+              null
+            ],
+            "description": "默认网络类型",
+            "example": "wifi"
+          },
+          "validated": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "是否通过互联网连接检测",
+            "example": false
+          },
+          "metered": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "是否按流量计费",
+            "example": false
+          },
+          "interfaceName": {
+            "type": "string",
+            "nullable": true,
+            "description": "网络接口名",
+            "example": "wlan0"
+          },
+          "ipv4": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "本机 IPv4 地址",
+            "example": [
+              "192.0.2.10"
+            ]
+          },
+          "ipv6": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "本机 IPv6 地址",
+            "example": [
+              "2001:db8::10"
+            ]
+          },
+          "gateway": {
+            "type": "string",
+            "nullable": true,
+            "description": "默认网关",
+            "example": "192.0.2.1"
+          },
+          "dns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "DNS 服务器地址",
+            "example": [
+              "192.0.2.53"
+            ]
+          },
+          "wifi": {
+            "type": "object",
+            "nullable": true,
+            "description": "Wi-Fi 连接信息",
+            "required": [
+              "rssi",
+              "linkSpeed",
+              "frequency",
+              "standard"
+            ],
+            "properties": {
+              "rssi": {
+                "type": "integer",
+                "nullable": true,
+                "description": "信号强度（dBm），越接近 0 越强",
+                "example": -53
+              },
+              "linkSpeed": {
+                "type": "integer",
+                "nullable": true,
+                "description": "连接速率（Mbps）",
+                "example": 433
+              },
+              "frequency": {
+                "type": "integer",
+                "nullable": true,
+                "description": "连接频率（MHz）",
+                "example": 5180
+              },
+              "standard": {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  "802.11a/b/g",
+                  "802.11n",
+                  "802.11ac",
+                  "802.11ax",
+                  "802.11ad",
+                  "802.11be",
+                  null
+                ],
+                "description": "Wi-Fi 标准",
+                "example": "802.11ac"
+              }
+            }
+          }
+        }
+      },
+      "Capacity": {
+        "type": "object",
+        "required": [
+          "available",
+          "used",
+          "usage"
+        ],
+        "properties": {
+          "available": {
+            "type": "integer",
+            "format": "int64",
+            "description": "可用容量（字节）",
+            "example": 3221225472
+          },
+          "used": {
+            "type": "integer",
+            "format": "int64",
+            "description": "已用容量（字节）",
+            "example": 5368709120
+          },
+          "usage": {
+            "type": "number",
+            "nullable": true,
+            "description": "使用率（%）",
+            "example": 62.5
+          }
+        }
+      },
+      "Memory": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Capacity"
+          },
+          {
+            "type": "object",
+            "required": [
+              "lowMemory",
+              "threshold"
+            ],
+            "properties": {
+              "lowMemory": {
+                "type": "boolean",
+                "description": "系统是否处于低内存状态",
+                "example": false
+              },
+              "threshold": {
+                "type": "integer",
+                "format": "int64",
+                "description": "低内存阈值（字节）",
+                "example": 536870912
+              }
+            }
+          }
+        ]
+      },
+      "Display": {
+        "type": "object",
+        "required": [
+          "screenOn",
+          "locked",
+          "brightness",
+          "autoBrightness",
+          "width",
+          "height",
+          "refreshRate",
+          "densityDpi",
+          "orientation",
+          "rotation"
+        ],
+        "properties": {
+          "screenOn": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "主屏是否点亮",
+            "example": true
+          },
+          "locked": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "是否处于锁屏状态",
+            "example": false
+          },
+          "brightness": {
+            "type": "integer",
+            "nullable": true,
+            "description": "系统亮度值",
+            "example": 180
+          },
+          "autoBrightness": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "自动亮度是否启用",
+            "example": false
+          },
+          "width": {
+            "type": "integer",
+            "nullable": true,
+            "description": "屏幕宽度（像素）",
+            "example": 1280
+          },
+          "height": {
+            "type": "integer",
+            "nullable": true,
+            "description": "屏幕高度（像素）",
+            "example": 800
+          },
+          "refreshRate": {
+            "type": "number",
+            "nullable": true,
+            "description": "刷新率（Hz）",
+            "example": 60
+          },
+          "densityDpi": {
+            "type": "integer",
+            "description": "显示密度（dpi）",
+            "example": 160
+          },
+          "orientation": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "landscape",
+              "portrait",
+              null
+            ],
+            "description": "屏幕方向",
+            "example": "landscape"
+          },
+          "rotation": {
+            "type": "integer",
+            "nullable": true,
+            "enum": [
+              0,
+              90,
+              180,
+              270,
+              null
+            ],
+            "description": "旋转角度（°）",
+            "example": 90
+          }
+        }
+      },
+      "Power": {
+        "type": "object",
+        "required": [
+          "powerSaveMode",
+          "deviceIdleMode",
+          "ignoringBatteryOptimizations",
+          "thermalStatus"
+        ],
+        "properties": {
+          "powerSaveMode": {
+            "type": "boolean",
+            "description": "是否启用省电模式",
+            "example": false
+          },
+          "deviceIdleMode": {
+            "type": "boolean",
+            "description": "设备是否处于空闲模式",
+            "example": false
+          },
+          "ignoringBatteryOptimizations": {
+            "type": "boolean",
+            "description": "Bridge 是否获准忽略电池优化",
+            "example": true
+          },
+          "thermalStatus": {
+            "type": "string",
+            "nullable": true,
+            "description": "温控等级",
+            "enum": [
+              "none",
+              "light",
+              "moderate",
+              "severe",
+              "critical",
+              "emergency",
+              "shutdown",
+              null
+            ],
+            "example": "light"
+          }
+        }
+      },
+      "Audio": {
+        "type": "object",
+        "required": [
+          "mediaVolume",
+          "maxMediaVolume",
+          "mediaMuted",
+          "ringerMode",
+          "musicActive"
+        ],
+        "properties": {
+          "mediaVolume": {
+            "type": "integer",
+            "nullable": true,
+            "description": "当前媒体音量档位",
+            "example": 8
+          },
+          "maxMediaVolume": {
+            "type": "integer",
+            "nullable": true,
+            "description": "最大媒体音量档位",
+            "example": 15
+          },
+          "mediaMuted": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "媒体是否静音",
+            "example": false
+          },
+          "ringerMode": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "normal",
+              "silent",
+              "vibrate",
+              null
+            ],
+            "description": "铃声模式",
+            "example": "normal"
+          },
+          "musicActive": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "是否正在播放音乐",
+            "example": false
+          }
+        }
+      },
+      "SystemInfo": {
+        "type": "object",
+        "required": [
+          "timestamp",
+          "timezone",
+          "locale",
+          "uptime"
+        ],
+        "properties": {
+          "timestamp": {
+            "type": "integer",
+            "format": "int64",
+            "description": "当前 Unix 时间戳（毫秒）",
+            "example": 1798257600000
+          },
+          "timezone": {
+            "type": "string",
+            "description": "设备时区",
+            "example": "Asia/Shanghai"
+          },
+          "locale": {
+            "type": "string",
+            "description": "默认语言和地区",
+            "example": "zh-CN"
+          },
+          "uptime": {
+            "type": "integer",
+            "format": "int64",
+            "description": "开机时长（秒，包含休眠）",
+            "example": 86420
+          }
+        }
+      },
+      "Version": {
+        "type": "object",
+        "required": [
+          "android",
+          "app",
+          "geckoView",
+          "apiVersion"
+        ],
+        "properties": {
+          "android": {
+            "type": "object",
+            "required": [
+              "version",
+              "sdk",
+              "securityPatch",
+              "buildId"
+            ],
+            "properties": {
+              "version": {
+                "type": "string",
+                "description": "Android 版本名",
+                "example": "14"
+              },
+              "sdk": {
+                "type": "integer",
+                "description": "Android API 等级",
+                "example": 34
+              },
+              "securityPatch": {
+                "type": "string",
+                "description": "安全补丁日期",
+                "example": "2026-05-01"
+              },
+              "buildId": {
+                "type": "string",
+                "description": "系统构建编号",
+                "example": "UKQ1.230917.001"
+              }
+            }
+          },
+          "app": {
+            "type": "object",
+            "required": [
+              "packageName",
+              "versionName",
+              "versionCode",
+              "firstInstallTime",
+              "lastUpdateTime"
+            ],
+            "properties": {
+              "packageName": {
+                "type": "string",
+                "description": "应用包名",
+                "example": "org.nxy.bridge"
+              },
+              "versionName": {
+                "type": "string",
+                "nullable": true,
+                "description": "应用版本名",
+                "example": "0.0.0"
+              },
+              "versionCode": {
+                "type": "integer",
+                "format": "int64",
+                "description": "应用版本代码",
+                "example": 1
+              },
+              "firstInstallTime": {
+                "type": "integer",
+                "format": "int64",
+                "description": "首次安装时间（Unix 毫秒）",
+                "example": 1795651200000
+              },
+              "lastUpdateTime": {
+                "type": "integer",
+                "format": "int64",
+                "description": "上次更新时间（Unix 毫秒）",
+                "example": 1798200000000
+              }
+            }
+          },
+          "geckoView": {
+            "type": "string",
+            "description": "浏览器内核版本",
+            "example": "156.0.20260921121718"
+          },
+          "apiVersion": {
+            "type": "integer",
+            "description": "云控 API 主版本",
+            "example": 1
+          }
+        }
+      },
+      "AppState": {
+        "type": "object",
+        "required": [
+          "foreground",
+          "activity",
+          "uptime",
+          "memoryPss",
+          "heapUsed",
+          "heapMax",
+          "cacheSize",
+          "apiPort"
+        ],
+        "properties": {
+          "foreground": {
+            "type": "boolean",
+            "description": "Bridge 是否在前台",
+            "example": true
+          },
+          "activity": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "main",
+              "browser",
+              "scanner",
+              null
+            ],
+            "description": "当前界面",
+            "example": "browser"
+          },
+          "uptime": {
+            "type": "integer",
+            "format": "int64",
+            "description": "应用运行时长（秒）",
+            "example": 3600
+          },
+          "memoryPss": {
+            "type": "integer",
+            "format": "int64",
+            "description": "主进程内存占用（字节）",
+            "example": 156237824
+          },
+          "heapUsed": {
+            "type": "integer",
+            "format": "int64",
+            "description": "已用堆内存（字节）",
+            "example": 35651584
+          },
+          "heapMax": {
+            "type": "integer",
+            "format": "int64",
+            "description": "堆内存上限（字节）",
+            "example": 536870912
+          },
+          "cacheSize": {
+            "type": "integer",
+            "format": "int64",
+            "description": "缓存大小（字节）",
+            "example": 12582912
+          },
+          "apiPort": {
+            "type": "integer",
+            "nullable": true,
+            "description": "云控端口",
+            "example": 11451
+          }
+        }
+      },
+      "Settings": {
+        "type": "object",
+        "required": [
+          "url",
+          "parameters",
+          "landscape",
+          "keepScreenOn",
+          "disableBack",
+          "legacyViewport"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "nullable": true,
+            "description": "已保存的完整地址",
+            "example": "https://example.com/?lang=zh#home"
+          },
+          "parameters": {
+            "type": "object",
+            "description": "自定义参数",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "example": {
+              "theme": "dark"
+            }
+          },
+          "landscape": {
+            "type": "boolean",
+            "description": "强制横屏",
+            "example": true
+          },
+          "keepScreenOn": {
+            "type": "boolean",
+            "description": "保持亮屏",
+            "example": true
+          },
+          "disableBack": {
+            "type": "boolean",
+            "description": "禁用网页返回",
+            "example": true
+          },
+          "legacyViewport": {
+            "type": "boolean",
+            "description": "启用旧版视口兼容设置",
+            "example": false
+          }
+        }
+      },
+      "Permissions": {
+        "type": "object",
+        "required": [
+          "camera",
+          "microphone",
+          "localNetwork",
+          "installPackages"
+        ],
+        "properties": {
+          "camera": {
+            "type": "boolean",
+            "description": "相机权限",
+            "example": true
+          },
+          "microphone": {
+            "type": "boolean",
+            "description": "麦克风权限",
+            "example": false
+          },
+          "localNetwork": {
+            "type": "boolean",
+            "description": "局域网访问权限",
+            "example": true
+          },
+          "installPackages": {
+            "type": "boolean",
+            "description": "安装应用权限",
+            "example": false
+          }
+        }
+      },
+      "Browser": {
+        "type": "object",
+        "required": [
+          "opened",
+          "visible",
+          "url",
+          "title",
+          "loading",
+          "progress",
+          "canGoBack",
+          "canGoForward"
+        ],
+        "properties": {
+          "opened": {
+            "type": "boolean",
+            "description": "浏览器是否已打开",
+            "example": true
+          },
+          "visible": {
+            "type": "boolean",
+            "description": "网页是否可见",
+            "example": true
+          },
+          "url": {
+            "type": "string",
+            "nullable": true,
+            "description": "当前网页的完整地址",
+            "example": "https://example.com/?lang=zh&theme=dark#home"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true,
+            "description": "网页标题",
+            "example": "Example Domain"
+          },
+          "loading": {
+            "type": "boolean",
+            "description": "网页是否正在加载",
+            "example": false
+          },
+          "progress": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 100,
+            "description": "加载进度（%）",
+            "example": 100
+          },
+          "canGoBack": {
+            "type": "boolean",
+            "description": "是否可后退",
+            "example": true
+          },
+          "canGoForward": {
+            "type": "boolean",
+            "description": "是否可前进",
+            "example": false
+          }
+        }
+      }
+    }
+  }
+},
+      presets: [SwaggerUIBundle.presets.apis],
+      deepLinking: true,
+      validatorUrl: null,
+      filter: true,
+      docExpansion: 'list',
+      defaultModelsExpandDepth: 0
+    })
+  </script>
+</body>
+</html>

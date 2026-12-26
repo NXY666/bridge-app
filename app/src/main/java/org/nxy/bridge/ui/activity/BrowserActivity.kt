@@ -38,9 +38,10 @@ import org.nxy.bridge.ui.theme.BridgeTheme
  */
 class BrowserActivity : ComponentActivity() {
 
-    private var geckoView: GeckoView? = null
+    internal var geckoView: GeckoView? = null
+        private set
     private val geckoVM: GeckoViewModel by viewModels()
-    private var canGoBack by mutableStateOf(false)
+    internal val page get() = geckoVM.page
     private var promptState by mutableStateOf<BrowserPromptState?>(null)
     private val promptDelegate by lazy {
         BrowserPromptDelegate { state -> promptState = state }
@@ -150,11 +151,24 @@ class BrowserActivity : ComponentActivity() {
         geckoVM.session.permissionDelegate = AutoGrantPermissionDelegate(requester)
         geckoVM.session.promptDelegate = promptDelegate
         geckoVM.session.navigationDelegate = object : GeckoSession.NavigationDelegate {
+            override fun onLocationChange(
+                session: GeckoSession,
+                url: String?,
+                permissions: List<GeckoSession.PermissionDelegate.ContentPermission>,
+                hasUserGesture: Boolean
+            ) {
+                page.url = url
+            }
+
             override fun onCanGoBack(
                 session: GeckoSession,
                 canGoBack: Boolean
             ) {
-                this@BrowserActivity.canGoBack = canGoBack
+                page.canGoBack = canGoBack
+            }
+
+            override fun onCanGoForward(session: GeckoSession, canGoForward: Boolean) {
+                page.canGoForward = canGoForward
             }
 
             override fun onLoadError(
@@ -210,7 +224,7 @@ class BrowserActivity : ComponentActivity() {
                 MODE_PRIVATE
             ).getBoolean(PreferenceKeys.KEY_DISABLE_BACK, false)
         onBackPressedDispatcher.addCallback(this, true) {
-            if (!disableBack && canGoBack) {
+            if (!disableBack && page.canGoBack) {
                 geckoVM.session.goBack()
             }
         }

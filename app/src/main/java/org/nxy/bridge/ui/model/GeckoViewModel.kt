@@ -10,6 +10,7 @@ import org.mozilla.geckoview.GeckoPreferenceController
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoSession
+import org.nxy.bridge.control.BrowserPage
 
 
 /**
@@ -24,18 +25,21 @@ class GeckoViewModel(app: Application) : AndroidViewModel(app) {
 
     val runtime: GeckoRuntime by lazy { GeckoRuntimeHolder.get(app) }
 
-    val session: GeckoSession by lazy { GeckoSession() }
+    internal val page = BrowserPage()
+
+    val session: GeckoSession by lazy {
+        GeckoSession().apply {
+            progressDelegate = page
+            contentDelegate = page
+        }
+    }
 
     var urlLoaded: Boolean = false
-
-    var opened = false
-        private set
 
     private var compatibilityPreferenceResult: GeckoResult<Void>? = null
 
     fun open() {
-        if (opened) return
-        opened = true
+        if (session.isOpen) return
 
         session.open(runtime)
         compatibilityPreferenceResult = applyGeckoWorkaroundPref()
