@@ -9,18 +9,19 @@ val localProperties = Properties().apply {
     val source = rootProject.file("local.properties")
     if (source.isFile) source.inputStream().use { load(it) }
 }
-val password = localProperties.getProperty("password", "1145")
-require(password.matches(Regex("[0-9]+"))) { "password must contain only digits" }
+val password: String? = localProperties.getProperty("password", "1145")
+require(password?.matches(Regex("[0-9]+")) == true) { "password must contain only digits" }
 
 android {
     namespace = "org.nxy.bridge"
     compileSdk = 37
-    compileSdkMinor = 1
+    compileSdkMinor = 2
 
     defaultConfig {
         applicationId = "org.nxy.bridge"
         minSdk = 26
         targetSdk = 37
+        //noinspection ChromeOsAbiSupport
         ndk { abiFilters += "arm64-v8a" }
         versionCode = 1
         versionName = "0.0.0"

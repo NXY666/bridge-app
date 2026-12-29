@@ -3,11 +3,14 @@ package org.nxy.bridge.ui.settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.byValue
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -24,7 +27,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.yield
 import org.nxy.bridge.BuildConfig
@@ -40,11 +42,19 @@ fun PasswordDialog(
 ) {
     if (!visible) return
 
-    var password by rememberSaveable { mutableStateOf("") }
+    val password = rememberTextFieldState()
+    val passwordCorrect = password.text.contentEquals(BuildConfig.PASSWORD)
     var error by rememberSaveable { mutableStateOf<String?>(null) }
 
     val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
+
+    LaunchedEffect(passwordCorrect) {
+        if (passwordCorrect) {
+            error = null
+            onSuccess()
+        }
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -54,29 +64,22 @@ fun PasswordDialog(
         title = { Text("解锁") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = password,
-                    onValueChange = { newPassword ->
-                        password = newPassword.filter { it.isDigit() }
-                        if (password == BuildConfig.PASSWORD) {
-                            error = null
-                            onSuccess()
-                        }
+                OutlinedSecureTextField(
+                    state = password,
+                    inputTransformation = InputTransformation.byValue { _, proposed ->
+                        proposed.filter { it.isDigit() }
                     },
                     label = { Text("管理密码") },
-                    singleLine = true,
                     isError = error != null,
-                    visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions.Default.copy(
+                    textObfuscationMode = TextObfuscationMode.Hidden,
+                    keyboardOptions = KeyboardOptions(
                         imeAction = ImeAction.Done, keyboardType = KeyboardType.NumberPassword
                     ),
-                    keyboardActions = KeyboardActions(
-                        onDone = {
-                            if (password != BuildConfig.PASSWORD) {
-                                error = "密码错误"
-                            }
+                    onKeyboardAction = {
+                        if (!passwordCorrect) {
+                            error = "密码错误"
                         }
-                    ),
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
                         .focusRequester(focusRequester)
